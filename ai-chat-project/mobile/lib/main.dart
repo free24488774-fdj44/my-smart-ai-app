@@ -756,3 +756,23 @@ class _ChatScreenState extends State<ChatScreen> {
       body: Column(
         children: [
           Expanded(
+            child: _messages.isEmpty
+                ? _buildEmptyState()
+                : ListView.builder(
+                    controller: _scrollController,
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    itemCount: _messages.length + (_isSending ? 1 : 0),
+                    itemBuilder: (context, index) {
+                      if (index == _messages.length) {
+                        return _buildLoadingBubble();
+                      }
+                      return _buildMessageBubble(_messages[index]);
+                    },
+                  ),
+          ),
+          _buildInputBar(),
+        ],
+      ),
+    );
+  }
+}

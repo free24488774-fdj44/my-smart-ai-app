@@ -14,8 +14,21 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Resolve mobile directory
+        id: paths
+        shell: bash
+        run: |
+          if [ -f "mobile/pubspec.yaml" ]; then
+            echo "mobile_dir=mobile" >> "$GITHUB_OUTPUT"
+          elif [ -f "ai-chat-project/mobile/pubspec.yaml" ]; then
+            echo "mobile_dir=ai-chat-project/mobile" >> "$GITHUB_OUTPUT"
+          else
+            echo "Could not find pubspec.yaml in mobile/ or ai-chat-project/mobile/" >&2
+            exit 1
+          fi
+
       - name: Set up Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
@@ -27,20 +40,20 @@ jobs:
           cache: true
 
       - name: Install dependencies
-        working-directory: mobile
+        working-directory: ${{ steps.paths.outputs.mobile_dir }}
         run: flutter pub get
 
       - name: Analyze Flutter code
-        working-directory: mobile
+        working-directory: ${{ steps.paths.outputs.mobile_dir }}
         run: flutter analyze
 
       - name: Build release APK
-        working-directory: mobile
+        working-directory: ${{ steps.paths.outputs.mobile_dir }}
         run: flutter build apk --release
 
       - name: Upload app-release.apk artifact
         uses: actions/upload-artifact@v4
         with:
           name: app-release-apk
-          path: mobile/build/app/outputs/flutter-apk/app-release.apk
+          path: ${{ steps.paths.outputs.mobile_dir }}/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error

@@ -6,7 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Replace this URL with your deployed Vercel backend URL.
-const String apiBaseUrl = "https://YOUR-VERCEL-URL.vercel.app";
+const String apiBaseUrl = "https://my-smart-ai-app.vercel.app";
 
 const int _maxImageBytes = 3 * 1024 * 1024; // 3 MB limit for Vercel serverless requests
 
@@ -563,7 +563,7 @@ class _ChatScreenState extends State<ChatScreen> {
         decoration: BoxDecoration(
           color: const Color(0xFF1A1F2B),
           border: Border.all(color: const Color(0xFF272F40)),
-          borderRadius: const BorderRadius.only(
+          borderRadius: BorderRadius.only(
             topLeft: Radius.circular(18),
             topRight: Radius.circular(18),
             bottomLeft: Radius.circular(4),
@@ -719,60 +719,3 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        titleSpacing: 16,
-        title: const Row(
-          children: [
-            Icon(Icons.auto_awesome, color: Color(0xFF4F7CFF), size: 22),
-            SizedBox(width: 10),
-            Text(
-              'AI Chat',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-            ),
-          ],
-        ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: _buildStatusPill(),
-          ),
-          if (_messages.isNotEmpty)
-            IconButton(
-              tooltip: 'Clear chat',
-              onPressed: _isSending ? null : _clearChat,
-              icon: const Icon(Icons.delete_outline_rounded, size: 21),
-              color: const Color(0xFF94A3B8),
-            )
-          else
-            const SizedBox(width: 12),
-        ],
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, thickness: 1, color: Color(0xFF232938)),
-        ),
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: _messages.isEmpty
-                ? _buildEmptyState()
-                : ListView.builder(
-                    controller: _scrollController,
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                    itemCount: _messages.length + (_isSending ? 1 : 0),
-                    itemBuilder: (context, index) {
-                      if (index == _messages.length) {
-                        return _buildLoadingBubble();
-                      }
-                      return _buildMessageBubble(_messages[index]);
-                    },
-                  ),
-          ),
-          _buildInputBar(),
-        ],
-      ),
-    );
-  }
-}
